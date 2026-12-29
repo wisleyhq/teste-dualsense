@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Teste o controle DualSense do PS5 no navegador: botões, analógicos, drift, vibração, gatilhos, movimento, microfone e som.">
+<title>Teste do DualSense</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#14161a);--card:light-dark(#fff,#1e2127);--line:light-dark(#d5d8de,#383d47);--fg:light-dark(#1b1e24,#e8eaee);--mut:light-dark(#5b6270,#a0a7b4);--ac:light-dark(#0b5fc4,#5aa5ff);--on:light-dark(#fff,#0d1218)}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1280px;margin:auto}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 12px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+#status{color:var(--mut);flex:1;min-width:220px}
+.layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.layout>section{display:flex;flex-direction:column}.two{grid-column:span 2}
+.layout>section>.mut:last-child{margin-top:auto;padding-top:10px}
+.layout>section>button{align-self:flex-start}
+.o1 canvas{max-width:190px}#pad{margin:auto 0}.trg progress{height:26px}.trg label{margin-bottom:22px}
+.all{grid-column:1/-1}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 30px}.three h3{font-size:14px;margin:0 0 8px}
+@media(max-width:980px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}.o1{order:1}.o2{order:2}.o3{order:3;grid-column:span 2}.all{order:4}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.layout{grid-template-columns:minmax(0,1fr)}.two,.o3{grid-column:auto}}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover:enabled{border-color:var(--ac)}button:disabled{opacity:.45;cursor:default}
+.main{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.ds{--shell:light-dark(#fafbfc,#2c3038);--key:light-dark(#e4e7ec,#424854);--edge:light-dark(#8b93a1,#717a89);display:block;width:100%;max-width:600px;margin:auto;font:600 14px "Segoe UI",system-ui,sans-serif}
+.ds .shell{fill:var(--shell);stroke:var(--edge);stroke-width:2.5}
+.ds .well{fill:var(--bg);stroke:var(--edge);stroke-width:1.5}
+.ds .k{fill:var(--key);stroke:var(--edge);stroke-width:1.5}
+.ds .sym{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ds text{fill:var(--fg);text-anchor:middle}
+.ds .seen .k{stroke:var(--ac);stroke-width:3}
+.ds .on .k{fill:var(--ac)}.ds .on .in{fill:var(--on)}.ds .on .sym{stroke:var(--on)}
+.ds .an.on .k{fill:var(--key)}
+.ds .lvl{fill:var(--ac)}
+.ds .dot{fill:var(--ac);stroke:var(--on);stroke-width:2}
+canvas{width:100%;max-width:130px;border:1px solid var(--line);border-radius:50%}
+#pad{max-width:none;border-radius:8px;aspect-ratio:16/9}
+.sticks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+label{display:block;margin-bottom:10px}input[type=range],progress{width:100%;accent-color:var(--ac)}
+.num{font-variant-numeric:tabular-nums}.mut{color:var(--mut);font-size:13px;margin:8px 0 0}
+.move{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px;align-items:center}
+.scene{position:relative;height:280px;perspective:1000px;overflow:hidden}
+.scene *{transform-style:preserve-3d}
+.world{position:absolute;inset:0;transform:rotateX(-50deg)}
+.floor{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px;border:2px solid var(--line);border-radius:50%;transform:rotateX(90deg) translateZ(-40px)}
+.floor::after{content:"FRENTE";position:absolute;left:0;right:0;top:10px;text-align:center;font-size:12px;color:var(--mut)}
+#c3{position:absolute;left:50%;top:50%;width:300px;height:191px;margin:-96px -150px}
+#c3 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#c3 .side path{fill:light-dark(#b9bfca,#4d5461);stroke:light-dark(#8b93a1,#717a89);stroke-width:2.5}
+.strip{margin-bottom:12px}.strip div{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.strip b{font-weight:600}.strip canvas{display:block;max-width:none;height:46px;border-radius:6px;margin-top:3px}
+.xy{display:grid;grid-template-columns:auto 4.2em;justify-content:start;font-variant-numeric:tabular-nums}
+.xy b{grid-column:1/-1;font-weight:600}.xy span{text-align:right}
+</style>
+</head>
+<body><main>
+<header><h1>Teste do DualSense</h1><span id="status" role="status">Procurando o controle.</span><button id="connect" class="main">Conectar</button></header>
+<div class="layout">
+<section class="two"><h2>Botões testados: <span id="count" class="num">0/19</span></h2>
+<svg id="ds" class="ds" viewBox="0 0 800 510" role="img" aria-label="Desenho do DualSense que mostra os botões apertados">
+<defs><clipPath id="cl2"><path d="M118 82V48Q118 22 144 22H190Q216 22 216 48V82Z"/></clipPath><clipPath id="cr2"><path d="M584 82V48Q584 22 610 22H656Q682 22 682 48V82Z"/></clipPath></defs>
+<g data-i="10" class="an"><path class="k" d="M118 82V48Q118 22 144 22H190Q216 22 216 48V82Z"/><rect class="lvl" id="dl2" x="118" y="22" width="98" height="0" clip-path="url(#cl2)"/><text x="96" y="58">L2</text></g>
+<g data-i="11" class="an"><path class="k" d="M584 82V48Q584 22 610 22H656Q682 22 682 48V82Z"/><rect class="lvl" id="dr2" x="584" y="22" width="98" height="0" clip-path="url(#cr2)"/><text x="704" y="58">R2</text></g>
+<g data-i="8"><rect class="k" x="112" y="88" width="112" height="44" rx="12"/><text x="92" y="106">L1</text></g>
+<g data-i="9"><rect class="k" x="576" y="88" width="112" height="44" rx="12"/><text x="708" y="106">R1</text></g>
+<path class="shell" d="M400 110H560C600 100 640 105 668 125C705 150 735 260 752 350C766 430 745 490 700 492C655 494 640 440 612 392C600 370 585 362 560 362H240C215 362 200 370 188 392C160 440 145 494 100 492C55 490 34 430 48 350C65 260 95 150 132 125C160 105 200 100 240 110Z"/>
+<path id="dbar" d="M262 122L270 222M538 122L530 222" fill="none" stroke="#0050ff" stroke-width="5" stroke-linecap="round"/>
+<g data-i="17"><path class="k" d="M274 112H526L518 218Q517 230 505 230H295Q283 230 282 218Z"/><text class="in" x="400" y="176">Touchpad</text></g>
+<circle class="dot" r="9" visibility="hidden"/><circle class="dot" r="9" visibility="hidden"/>
+<g data-i="12"><rect class="k" x="234" y="128" width="14" height="32" rx="7"/><text x="238" y="180" font-size="11">Create</text></g>
+<g data-i="13"><rect class="k" x="552" y="128" width="14" height="32" rx="7"/><text x="562" y="180" font-size="11">Options</text></g>
+<g data-i="0"><path class="k" d="M147 148H183V178L165 194L147 178Z"/><path class="sym" d="M158 168L165 159L172 168"/></g>
+<g data-i="1"><path class="k" d="M223 182V218H193L177 200L193 182Z"/><path class="sym" d="M203 193L212 200L203 207"/></g>
+<g data-i="2"><path class="k" d="M147 252H183V222L165 206L147 222Z"/><path class="sym" d="M158 232L165 241L172 232"/></g>
+<g data-i="3"><path class="k" d="M107 182V218H137L153 200L137 182Z"/><path class="sym" d="M127 193L118 200L127 207"/></g>
+<g data-i="7"><circle class="k" cx="635" cy="158" r="21"/><path class="sym" d="M635 148L645 165H625Z"/></g>
+<g data-i="6"><circle class="k" cx="677" cy="200" r="21"/><circle class="sym" cx="677" cy="200" r="9"/></g>
+<g data-i="5"><circle class="k" cx="635" cy="242" r="21"/><path class="sym" d="M627 234L643 250M643 234L627 250"/></g>
+<g data-i="4"><circle class="k" cx="593" cy="200" r="21"/><path class="sym" d="M585 192H601V208H585Z"/></g>
+<circle class="well" cx="285" cy="296" r="50"/><g data-i="14" id="dls"><circle class="k" cx="285" cy="296" r="32"/><text class="in" x="285" y="301">L3</text></g>
+<circle class="well" cx="515" cy="296" r="50"/><g data-i="15" id="drs"><circle class="k" cx="515" cy="296" r="32"/><text class="in" x="515" y="301">R3</text></g>
+<g data-i="16"><circle class="k" cx="400" cy="272" r="19"/><text class="in" x="400" y="277">PS</text></g>
+<g data-i="18"><rect class="k" x="376" y="304" width="48" height="16" rx="8"/><text x="400" y="340" font-size="12">Mudo</text></g>
+</svg>
+<p class="mut" id="left">Aperte todos os botões. O contorno azul marca os que já funcionaram.</p></section>
+<section class="o1"><h2>Analógicos</h2><div class="sticks"><div><canvas id="ls" width="260" height="260"></canvas><div class="xy"><b>Esquerdo</b>X<span id="ltx">0.000</span>Y<span id="lty">0.000</span></div></div><div><canvas id="rs" width="260" height="260"></canvas><div class="xy"><b>Direito</b>X<span id="rtx">0.000</span>Y<span id="rty">0.000</span></div></div></div>
+<button id="drift" class="need">Medir drift (3 s)</button><p class="mut" id="driftOut">Solte os analógicos antes de medir.</p></section>
+<section class="two"><h2>Movimento</h2><div class="move">
+<div><div class="scene" role="img" aria-label="Controle em 3D que gira junto com o seu"><div class="world"><div class="floor"></div><div id="c3"></div></div></div>
+<div class="row"><button id="center" class="need">Recentralizar</button><span id="tilt" class="num">Mexa o controle para ver ele girar aqui.</span></div></div>
+<div id="strips"></div></div>
+<p class="mut">Os gráficos mostram os últimos 5 segundos. Se o desenho ficar virado para o lado, aponte o controle para a tela e clique em Recentralizar.</p></section>
+<section class="o1 trg"><h2>Gatilhos</h2><label>L2: <span id="l2v" class="num">0</span><progress id="l2" max="255" value="0"></progress></label><label>R2: <span id="r2v" class="num">0</span><progress id="r2" max="255" value="0"></progress></label>
+<label>Efeito adaptável <select id="trig" class="need"><option value="off">Desligado</option><option value="res">Resistência</option><option value="click">Clique de arma</option><option value="vib">Vibração no gatilho</option></select></label><p class="mut">Escolha um efeito e aperte L2 e R2.</p></section>
+<section class="o2"><h2>Vibração</h2>
+<label>Motor esquerdo, forte: <span id="mlv" class="num">200</span><input type="range" id="ml" max="255" value="200"></label>
+<label>Motor direito, fraco: <span id="mrv" class="num">200</span><input type="range" id="mr" max="255" value="200"></label>
+<div class="row"><button class="need" data-v="l">Esquerdo</button><button class="need" data-v="r">Direito</button><button class="need" data-v="b">Os dois</button><button class="need" data-v="p">Pulsos</button><button class="need" data-v="s">Parar</button></div><p class="mut">Cada teste dura 1 segundo. Pulsos dura cerca de 2.</p></section>
+<section class="o2"><h2>Touchpad</h2><canvas id="pad" width="640" height="360"></canvas><p class="mut" id="padOut">Passe até dois dedos.</p></section>
+<section class="o3"><h2>Luzes e bateria</h2><div class="row"><label style="margin:0">Barra de luz <input type="color" id="color" value="#0050ff" class="need"></label><button class="need" id="leds">LEDs de jogador</button><button class="need" id="mic">LED do microfone</button></div>
+<div class="num" id="bat">Bateria: sem dados</div></section>
+<section class="all"><h2>Microfone e áudio</h2><div class="three">
+<div><h3>Assoprar</h3><div class="row"><button id="blow">Testar sopro</button><span id="blowN" class="num"></span></div><progress id="blowL" max="100" value="0" aria-label="Volume do sopro"></progress><div id="blowT" role="status">Clique e assopre no microfone, embaixo do botão Mudo.</div></div>
+<div><h3>Gravar e ouvir</h3><div class="row"><button id="rec">Gravar 3 segundos</button><button id="play" disabled>Ouvir de novo</button></div><progress id="recL" max="100" value="0" aria-label="Volume da gravação"></progress><div id="recT" role="status">Fale perto do controle. A gravação toca no som do PC.</div></div>
+<div><h3>Som do controle</h3><div class="row"><button class="spk" data-s="spk">Alto-falante</button><button class="spk" data-s="l">Fone esquerdo</button><button class="spk" data-s="r">Fone direito</button></div><div id="spkT" role="status">Toca três notas no controle. Para os fones, ligue um fone no controle.</div></div>
+</div><p class="mut" id="audioTip">O navegador pede para usar o microfone. A gravação fica só nesta página e some quando você a fecha.</p></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=['↑','→','↓','←','Quadrado','X','Círculo','Triângulo','L1','R1','L2','R2','Create','Options','L3','R3','PS','Touchpad','Mudo'];
+const els=names.map((n,i)=>document.querySelector(`#ds [data-i="${i}"]`)),dots=document.querySelectorAll('#ds .dot');
+let dev=null,last=null,dirty=false,drift=null,run=0,leds=0,mic=0;
+const seen=new Set();
+function parse(d){
+  const u=i=>d.getUint8(i),s=i=>d.getInt16(i,true),h=u(7)&15,a=u(7),b=u(8),c=u(9);
+  const touch=o=>u(o)&128?null:{x:u(o+1)|(u(o+2)&15)<<8,y:u(o+2)>>4|u(o+3)<<4};
+  return{lx:u(0),ly:u(1),rx:u(2),ry:u(3),l2:u(4),r2:u(5),
+    btn:[[7,0,1].includes(h),[1,2,3].includes(h),[3,4,5].includes(h),[5,6,7].includes(h),a&16,a&32,a&64,a&128,b&1,b&2,b&4,b&8,b&16,b&32,b&64,b&128,c&1,c&2,c&4].map(Boolean),
+    gyro:[s(15),s(17),s(19)],acc:[s(21),s(23),s(25)],ts:d.getUint32(27,true),touch:[touch(32),touch(36)],bat:Math.min((u(52)&15)*10+5,100),chg:u(52)>>4};
+}
+// Movimento. Eixos do controle: x = direita, y = cima, z = na direcao do jogador.
+const DPS=2000/32768,G=1/8192,N=300;
+let q=null,bias=[0,0,0],prevTs=0,tick=0,acum=[0,0,0,0],shown=0;
+const strips=[['Inclinar para frente e trás','frente para cima','frente para baixo'],['Girar para os lados','para a esquerda','para a direita'],['Tombar para os lados','para a esquerda','para a direita'],['Força do movimento']].map(([t,pos,neg])=>{
+  const e=document.createElement('div');e.className='strip';e.innerHTML='<div><b></b><span class="num">parado</span></div><canvas width="900" height="108"></canvas>';
+  e.querySelector('b').textContent=t;$('strips').append(e);return{pos,neg,val:e.querySelector('span'),cv:e.querySelector('canvas'),h:new Array(N).fill(0),max:0};
+});
+const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};
+const mat=([w,x,y,z])=>[[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y)],[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],[2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]];
+const app=(m,v)=>m.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+function motion(p){
+  const a=p.acc.map(v=>v*G),raw=p.gyro.map(v=>v*DPS),len=Math.hypot(...a),dt=((p.ts-prevTs)>>>0)/3e6;prevTs=p.ts;
+  if(!len)return;
+  if(!q||dt>.25){const u=norm(a);q=u[1]<-.999?[0,1,0,0]:norm([1+u[1],-u[2],0,u[0]]);return}
+  // Com o controle parado, aprende o desvio do giroscopio para o desenho nao girar sozinho.
+  if(Math.hypot(...raw)<4&&Math.abs(len-1)<.1)bias=bias.map((b,i)=>b+(raw[i]-b)*Math.min(1,dt));
+  const w=raw.map((v,i)=>v-bias[i]),r=w.map(v=>v*Math.PI/360*dt);
+  q=norm(qmul(q,[1,...r]));
+  const g=app(mat(q),a);
+  if(Math.abs(len-1)<.15)q=norm(qmul([1,-g[2]*dt,0,g[0]*dt],q)); // a gravidade corrige a inclinacao
+  const now=[...w,Math.hypot(g[0],g[1]-1,g[2])];
+  now.forEach((v,i)=>{if(Math.abs(v)>Math.abs(acum[i]))acum[i]=v;if(Math.abs(v)>Math.abs(strips[i].max))strips[i].max=v});
+  if(++tick%4===0){now.forEach((v,i)=>{strips[i].h.push(acum[i]);strips[i].h.shift()});acum=[0,0,0,0]}
+}
+function drawMotion(){
+  if(!q)return;const m=mat(q),c=(x,y,z)=>[x,-y,z].map(v=>v.toFixed(5));
+  // Colunas: direita, baixo e frente do desenho, que no controle sao x, z e y.
+  const X=c(m[0][0],m[1][0],m[2][0]),Y=c(m[0][2],m[1][2],m[2][2]),Z=c(m[0][1],m[1][1],m[2][1]);
+  $('c3').style.transform=`matrix3d(${X},0,${Y},0,${Z},0,0,0,0,1)`;
+  const peak=Math.max(...strips.slice(0,3).flatMap(s=>s.h.map(Math.abs))),gs=[90,180,360,720,2200].find(v=>v>=peak)||2200;
+  const fs=[1,2,4,8,16].find(v=>v>=Math.max(...strips[3].h))||16,ac=getComputedStyle($('connect')).backgroundColor,ln=getComputedStyle(strips[0].cv).borderTopColor;
+  strips.forEach((s,i)=>{
+    const x=s.cv.getContext('2d'),f=i===3,y0=f?100:54,k=f?90/fs:46/gs;x.clearRect(0,0,900,108);
+    x.strokeStyle=ln;x.lineWidth=2;x.beginPath();x.moveTo(0,y0);x.lineTo(900,y0);x.stroke();
+    x.beginPath();s.h.forEach((v,j)=>x.lineTo(j/(N-1)*900,y0-v*k));x.strokeStyle=ac;x.lineWidth=4;x.lineJoin='round';x.stroke();
+    x.lineTo(900,y0);x.lineTo(0,y0);x.closePath();x.fillStyle=ac;x.globalAlpha=.18;x.fill();x.globalAlpha=1;
+  });
+  const t=performance.now();if(t-shown<250)return;shown=t; // texto muda 4 vezes por segundo, para dar tempo de ler
+  strips.forEach((s,i)=>{
+    const v=s.h.slice(-15).reduce((a,b)=>Math.abs(b)>Math.abs(a)?b:a,0),f=i===3,n=x=>f?x.toFixed(1).replace('.',',')+' g':Math.round(Math.abs(x))+'°/s';
+    s.val.textContent=(Math.abs(v)<(f?.1:5)?'parado':n(v)+(f?'':' '+(v>0?s.pos:s.neg)))+' · pico '+n(s.max);
+  });
+  const deg=v=>Math.round(Math.abs(v)*180/Math.PI),up=m[1],pi=Math.atan2(-up[2],Math.hypot(up[0],up[1])),ro=Math.atan2(up[0],up[1]);
+  $('tilt').textContent=`Frente ${deg(pi)}° para ${pi>0?'cima':'baixo'}, tombado ${deg(ro)}° para a ${ro>0?'esquerda':'direita'}`;
+}
+{ // o controle 3D e o proprio desenho, com camadas atras para dar espessura
+  const shell=document.querySelector('#ds .shell').getAttribute('d'),z=(e,v)=>{e.style.transform=`translateZ(${v}px)`;$('c3').append(e)};
+  for(let i=0;i<9;i++){const t=document.createElement('div');t.innerHTML=`<svg class="side" viewBox="0 0 800 510"><path d="${shell}"/></svg>`;z(t.firstChild,-18+i*4)}
+  const top=$('ds').cloneNode(true);top.querySelector('defs').remove();top.querySelectorAll('.lvl,.dot').forEach(e=>e.remove());
+  [top,...top.querySelectorAll('[id],[data-i]')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-i');e.removeAttribute('role');e.removeAttribute('aria-label')});z(top,18);
+}
+$('center').onclick=()=>{q=null;strips.forEach(s=>{s.max=0;s.h.fill(0)})};
+// Eixo de -1 a 1. O controle manda 0 a 255, sem meio exato: 127 e 128 sao o centro.
+const axis=v=>(v<128?v-127:v-128)/127;
+function stick(id,x,y){
+  const g=$(id).getContext('2d'),cs=getComputedStyle(document.documentElement);g.clearRect(0,0,260,260);
+  g.strokeStyle=g.fillStyle=getComputedStyle(document.body).color;g.globalAlpha=.25;g.beginPath();g.moveTo(130,0);g.lineTo(130,260);g.moveTo(0,130);g.lineTo(260,130);g.stroke();
+  g.globalAlpha=1;g.beginPath();g.arc(130+(x-127.5)/127.5*115,130+(y-127.5)/127.5*115,12,0,7);g.fill();
+}
+function draw(){
+  dirty=false;const p=last;if(!p)return;
+  p.btn.forEach((v,i)=>{els[i].classList.toggle('seen',seen.has(i));els[i].classList.toggle('on',v)});
+  $('count').textContent=seen.size+'/'+names.length;
+  $('left').textContent=seen.size===names.length?'Todos os botões funcionaram.':'Faltam: '+names.filter((n,i)=>!seen.has(i)).join(', ');
+  const mv=(id,x,y)=>$(id).setAttribute('transform',`translate(${(x-127.5)/127.5*18} ${(y-127.5)/127.5*18})`);
+  mv('dls',p.lx,p.ly);mv('drs',p.rx,p.ry);
+  for(const k of['l2','r2']){const h=p[k]/255*60;$('d'+k).setAttribute('height',h);$('d'+k).setAttribute('y',82-h)}
+  p.touch.forEach((t,i)=>{dots[i].setAttribute('visibility',t?'visible':'hidden');if(t){dots[i].setAttribute('cx',295+t.x/1920*210);dots[i].setAttribute('cy',122+t.y/1080*98)}});
+  stick('ls',p.lx,p.ly);stick('rs',p.rx,p.ry);
+  const ax=v=>axis(v).toFixed(3);
+  $('ltx').textContent=ax(p.lx);$('lty').textContent=ax(p.ly);$('rtx').textContent=ax(p.rx);$('rty').textContent=ax(p.ry);
+  for(const k of['l2','r2']){$(k).value=p[k];$(k+'v').textContent=p[k]}
+  const g=$('pad').getContext('2d');g.clearRect(0,0,640,360);g.fillStyle=getComputedStyle(document.body).color;
+  p.touch.forEach(t=>{if(t){g.beginPath();g.arc(t.x/1920*640,t.y/1080*360,16,0,7);g.fill()}});
+  $('padOut').textContent=p.touch.some(Boolean)?p.touch.filter(Boolean).map(t=>`${t.x}, ${t.y}`).join(' | '):'Passe até dois dedos.';
+  drawMotion();
+  $('bat').textContent=p.bat==null?'Bateria: clique em Conectar para ver':`Bateria: cerca de ${p.chg===2?100:p.bat}%`+(p.chg===1?', carregando':p.chg===2?', carga completa':'');
+}
+function input(d){
+  last=parse(d);last.btn.forEach((v,i)=>v&&seen.add(i));
+  motion(last);
+  if(drift)drift.push([last.lx,last.ly,last.rx,last.ry]);
+  if(!dirty){dirty=true;requestAnimationFrame(draw)}
+}
+async function out(fn){
+  if(!dev)return;const b=new Uint8Array(47);fn(b);
+  try{await dev.sendReport(2,b)}catch(e){$('status').textContent='O controle recusou o comando: '+e.message}
+}
+const rumble=(l,r)=>!dev&&pad?pad.vibrationActuator?.playEffect('dual-rumble',{duration:l||r?1500:1,strongMagnitude:l/255,weakMagnitude:r/255}).catch(()=>{}):out(b=>{b[0]=3;b[2]=r;b[3]=l});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function vib(k){
+  const id=++run,l=+$('ml').value,r=+$('mr').value;
+  if(k==='s')return rumble(0,0);
+  for(let i=0;i<(k==='p'?5:1);i++){
+    await rumble(k==='r'?0:l,k==='l'?0:r);await wait(k==='p'?200:1000);if(id!==run)return;
+    await rumble(0,0);if(k==='p')await wait(200);if(id!==run)return;
+  }
+}
+const fx={off:[5],res:[1,40,200],click:[2,60,110,255],vib:[6,25,200,20]};
+// basic: so o que funciona sem autorizacao (vibracao e drift)
+function enable(v,basic=v){document.querySelectorAll('.need').forEach(e=>e.disabled=!(e.matches('[data-v],#drift')?basic:v))}
+async function open(d){
+  if(dev)return;
+  try{
+    if(!d.opened)await d.open();
+    if(!d.collections.some(c=>c.outputReports.some(r=>r.reportId===2))){await d.close();$('status').textContent='Este teste funciona só com o cabo USB.';return}
+    q=null;pad=null;dev=d;d.oninputreport=e=>{if(e.reportId===1&&e.data.byteLength>=53)input(e.data)};
+    $('status').textContent='Conectado: '+(d.productName||'DualSense');$('connect').disabled=true;enable(true);
+  }catch(e){$('status').textContent='Não consegui abrir o controle: '+e.message}
+}
+enable(false);stick('ls',127.5,127.5);stick('rs',127.5,127.5);
+const F=[{vendorId:0x054c,productId:0x0ce6},{vendorId:0x054c,productId:0x0df2}];
+const mine=d=>F.some(f=>f.vendorId===d.vendorId&&f.productId===d.productId);
+const idle=()=>$('status').textContent=navigator.hid?'Aperte um botão do controle para começar, ou clique em Conectar para liberar tudo.':'Aperte um botão do controle para começar. Para o teste completo, use o Chrome ou o Edge.';
+function lost(){run++;enable(false);els.forEach(e=>e.classList.remove('on'));idle()}
+// Conecta sozinho aos controles ja autorizados. Logo apos ligar o cabo, abrir pode falhar: tenta de novo.
+async function auto(){
+  for(let i=0;i<5&&!dev;i++){
+    const d=(await navigator.hid.getDevices()).find(mine);if(!d)return;
+    await open(d);if(!dev)await wait(500);
+  }
+}
+// Modo basico: a API de gamepad nao pede autorizacao, mas so tem botoes, analogicos, gatilhos e vibracao.
+let pad=null;
+function poll(){
+  requestAnimationFrame(poll);if(dev)return;
+  const g=[...navigator.getGamepads()].find(g=>g&&g.connected&&g.mapping==='standard'&&/054c|dualsense/i.test(g.id));
+  if(!g){if(pad){pad=null;lost()}return}
+  if(!pad){enable(false,true);$('status').textContent='Conectado no modo básico. '+(navigator.hid?'Clique em Conectar para liberar movimento, touchpad, luzes e gatilhos adaptáveis.':'Para o teste completo, use o Chrome ou o Edge.')}
+  pad=g;const B=i=>!!g.buttons[i]?.pressed,A=i=>Math.round(g.axes[i]*127.5+127.5),T=i=>Math.round(g.buttons[i].value*255);
+  last={lx:A(0),ly:A(1),rx:A(2),ry:A(3),l2:T(6),r2:T(7),btn:[12,15,13,14,2,0,1,3,4,5,6,7,8,9,10,11,16,17,99].map(B),touch:[null,null],bat:null};
+  last.btn.forEach((v,i)=>v&&seen.add(i));if(drift)drift.push([last.lx,last.ly,last.rx,last.ry]);draw();
+}
+if(location.protocol==='file:')$('audioTip').textContent='Para o navegador guardar as permissões, feche esta aba e abra a página pelo arquivo "Abrir teste.cmd".';
+idle();poll();
+if(!navigator.hid)$('connect').disabled=true;
+else{
+  $('connect').onclick=async()=>{try{const [d]=await navigator.hid.requestDevice({filters:F});if(d)await open(d)}catch(e){$('status').textContent='Erro: '+e.message}};
+  navigator.hid.addEventListener('connect',e=>{if(mine(e.device))auto()});
+  navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){dev=null;$('connect').disabled=false;lost()}});
+  auto();
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>vib(b.dataset.v));
+for(const k of['ml','mr'])$(k).oninput=()=>$(k+'v').textContent=$(k).value;
+$('trig').onchange=()=>out(b=>{b[0]=12;b.set(fx[$('trig').value],10);b.set(fx[$('trig').value],21)});
+$('color').oninput=()=>{$('dbar').setAttribute('stroke',$('color').value);out(b=>{const n=parseInt($('color').value.slice(1),16);b[1]=4;b[44]=n>>16;b[45]=n>>8&255;b[46]=n&255})};
+$('leds').onclick=()=>{leds=(leds+1)%6;out(b=>{b[1]=16;b[43]=[0,4,10,21,27,31][leds]})};
+$('mic').onclick=()=>{mic^=1;out(b=>{b[1]=1;b[8]=mic})};
+// Som: acha o microfone e o alto-falante do controle pelo nome, que so aparece depois da permissao.
+const audioDev=async kind=>(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind===kind&&!['default','communications'].includes(d.deviceId)&&/dualsense|wireless controller/i.test(d.label));
+const askMic=id=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(id&&{deviceId:{exact:id}})}});
+const stopSt=st=>st?.getTracks().forEach(t=>t.stop());
+// O microfone fica aberto durante a busca: ao fechar, o navegador pode esconder os nomes de novo.
+async function audioFind(kind,what){
+  let d=await audioDev(kind),st=null;
+  if(!d){st=await askMic();d=await audioDev(kind)}
+  if(!d){stopSt(st);throw Error('não achei o '+what+' do controle. Confira o cabo USB.')}
+  return{id:d.deviceId,st};
+}
+async function openMic(){
+  const {id,st}=await audioFind('audioinput','microfone');
+  if(st?.getAudioTracks()[0]?.getSettings().deviceId===id)return st;
+  try{return await askMic(id)}finally{stopSt(st)}
+}
+const audioErr=e=>(e.name==='NotAllowedError'?'O navegador não liberou o microfone. '+(location.protocol==='file:'?'Abra a página pelo "Abrir teste.cmd".':'Permita no ícone ao lado do endereço.'):e.name==='NotReadableError'?'Outro programa está usando o microfone do controle.':'Não funcionou: '+e.message)+(e.name==='Error'?'':' ('+e.name+')');
+async function meter(st){
+  const ctx=new AudioContext(),an=ctx.createAnalyser(),buf=new Float32Array(an.fftSize=2048);await ctx.resume();ctx.createMediaStreamSource(st).connect(an);
+  return{ctx,db(){an.getFloatTimeDomainData(buf);return Math.max(-90,20*Math.log10(Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length)||1e-9))}};
+}
+const pct=db=>Math.max(0,Math.min(100,(db+80)/80*100));
+const audioBtns=v=>['blow','rec'].forEach(i=>$(i).disabled=!v);
+// Conta um sopro quando o som fica bem acima do ruido do ambiente por 0,2 s.
+let mic1=null;
+function micStop(msg){if(!mic1)return;clearInterval(mic1.iv);mic1.st.getTracks().forEach(t=>t.stop());mic1.ctx.close();mic1=null;$('blow').textContent='Testar sopro';$('blowL').value=0;$('blowT').textContent=msg}
+$('blow').onclick=async()=>{
+  if(mic1)return micStop('Teste parado.');
+  const say=m=>$('blowT').textContent=m;audioBtns(false);say('Permita o microfone, se o navegador pedir.');
+  try{
+    const st=await openMic(),m=await meter(st);
+    let floor=null,n=0,hot=0,ticks=0,on=false;$('blowN').textContent='Sopros: 0';$('blow').textContent='Parar';say('Espere um instante em silêncio.');
+    const iv=setInterval(()=>{
+      const db=m.db();$('blowL').value=pct(db);
+      if(++ticks<=10){if(ticks>4)floor=floor===null?db:Math.max(floor,db);return}
+      const lim=Math.max(-50,Math.min(-20,floor+15));
+      if(db<lim)floor+=(db-floor)*.02;
+      hot=db>lim?hot+1:0;
+      if(hot===4){on=true;$('blowN').textContent='Sopros: '+ ++n}else if(!hot)on=false;
+      say(on?'Sopro detectado! O microfone funciona.':'Pode assoprar.');
+    },50);
+    mic1={st,ctx:m.ctx,iv};st.getTracks()[0].onended=()=>micStop('O microfone foi desconectado.');
+  }catch(e){say(audioErr(e))}finally{audioBtns(true)}
+};
+let clip=null;
+const playClip=()=>{clip.currentTime=0;return clip.play()};
+$('play').onclick=()=>playClip().catch(e=>$('recT').textContent=audioErr(e));
+$('rec').onclick=async()=>{
+  micStop('Teste parado.');clip?.pause();const say=m=>$('recT').textContent=m;let st,m,iv;audioBtns(false);$('play').disabled=true;say('Permita o microfone, se o navegador pedir.');
+  try{
+    st=await openMic();m=await meter(st);let top=-90;const parts=[],r=new MediaRecorder(st),end=new Promise(ok=>r.onstop=ok);
+    r.ondataavailable=e=>parts.push(e.data);r.start();
+    iv=setInterval(()=>{const d=m.db();top=Math.max(top,d);$('recL').value=pct(d)},50);
+    for(let i=3;i;i--){say('Gravando, fale agora: '+i);await wait(1000)}
+    if(r.state!=='inactive')r.stop();await end;
+    if(clip)URL.revokeObjectURL(clip.src);clip=new Audio(URL.createObjectURL(new Blob(parts,{type:r.mimeType})));
+    say(top<-65?'Quase não captei som. Fale mais perto e tente de novo.':'O microfone captou som. Tocando a gravação no PC.');await playClip();
+  }catch(e){say(audioErr(e))}
+  finally{clearInterval(iv);st?.getTracks().forEach(t=>t.stop());m?.ctx.close();$('recL').value=0;audioBtns(true);$('play').disabled=!clip}
+};
+document.querySelectorAll('.spk').forEach(b=>b.onclick=async()=>{
+  const say=m=>$('spkT').textContent=m,all=document.querySelectorAll('.spk'),k=b.dataset.s;let ctx,st;all.forEach(x=>x.disabled=true);
+  try{
+    const r=await audioFind('audiooutput','alto-falante'),id=r.id;st=r.st;ctx=new AudioContext();
+    if(!ctx.setSinkId)throw Error('este navegador não escolhe a saída de som. Use o Chrome ou o Edge.');
+    await ctx.setSinkId(id);await ctx.resume();
+    // Escolhe a saida dentro do controle: 0x30 = alto-falante, 0 = fone.
+    await out(c=>{if(k==='spk'){c[0]=0xa0;c[5]=100;c[7]=0x30}else{c[0]=0x90;c[4]=80}});
+    const pan=ctx.createStereoPanner();pan.pan.value=k==='l'?-1:k==='r'?1:0;pan.connect(ctx.destination);
+    [523,659,784].forEach((hz,i)=>{const t=ctx.currentTime+.1+i*.35,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.02);g.gain.linearRampToValueAtTime(0,t+.32);o.connect(g).connect(pan);o.start(t);o.stop(t+.33)});
+    say('Tocando: '+b.textContent.toLowerCase()+'.');await wait(1400);
+    say('Ouviu três notas? Então funciona.'+(dev||k!=='spk'?'':' Se não ouviu, clique em Conectar no topo e tente de novo.'));
+  }catch(e){say(audioErr(e))}finally{ctx?.close();stopSt(st);all.forEach(x=>x.disabled=false)}
+});
+$('drift').onclick=async()=>{
+  $('drift').disabled=true;$('driftOut').textContent='Medindo, não toque nos analógicos.';drift=[];await wait(3000);const s=drift;drift=null;$('drift').disabled=!dev&&!pad;
+  if(!s.length){$('driftOut').textContent='Não recebi dados do controle.';return}
+  const off=i=>Math.max(...s.map(v=>Math.hypot(axis(v[i]),axis(v[i+1]))))*100;
+  const t=v=>v.toFixed(1)+'% ('+(v<8?'normal':v<15?'atenção':'provável drift')+')';
+  $('driftOut').textContent=`Desvio máximo do centro: esquerdo ${t(off(0))}, direito ${t(off(2))}.`;
+};
+addEventListener('pagehide',()=>{if(dev){rumble(0,0);out(b=>{b[0]=12;b[10]=b[21]=5})}});
+</script>
+</body></html>
