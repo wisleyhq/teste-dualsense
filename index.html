@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Teste o controle DualSense do PS5 no navegador: botões, analógicos, drift, vibração, gatilhos, movimento, microfone e som.">
-<title>Teste do DualSense</title>
+<meta name="description" content="Teste controles de PS5, PS4, Xbox, Switch e outros no navegador: botões, analógicos, drift, vibração, gatilhos e mais.">
+<title>Teste de Controles</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#14161a);--card:light-dark(#fff,#1e2127);--line:light-dark(#d5d8de,#383d47);--fg:light-dark(#1b1e24,#e8eaee);--mut:light-dark(#5b6270,#a0a7b4);--ac:light-dark(#0b5fc4,#5aa5ff);--on:light-dark(#fff,#0d1218)}
+:root{color-scheme:light dark;--tint:0%;--bg:color-mix(in srgb,var(--ac) var(--tint),light-dark(#f3f4f6,#14161a));--card:color-mix(in srgb,var(--ac) calc(var(--tint)/2),light-dark(#fff,#1e2127));--line:light-dark(#d5d8de,#383d47);--fg:light-dark(#1b1e24,#e8eaee);--mut:light-dark(#5b6270,#a0a7b4);--ac:light-dark(#0b5fc4,#5aa5ff);--on:light-dark(#fff,#0d1218)}
 *{box-sizing:border-box}
 body{margin:0;padding:20px;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
 main{max-width:1280px;margin:auto}
@@ -57,55 +57,73 @@ label{display:block;margin-bottom:10px}input[type=range],progress{width:100%;acc
 .strip b{font-weight:600}.strip canvas{display:block;max-width:none;height:46px;border-radius:6px;margin-top:3px}
 .xy{display:grid;grid-template-columns:auto 4.2em;justify-content:start;font-variant-numeric:tabular-nums}
 .xy b{grid-column:1/-1;font-weight:600}.xy span{text-align:right}
+:root[data-cor]{--tint:12%}
+[data-cor=roxo]{--ac:light-dark(#6b3fc9,#b39bff)}[data-cor=verde]{--ac:light-dark(#0f7a3d,#4cc97f)}[data-cor=laranja]{--ac:light-dark(#b34700,#ff9d4d)}[data-cor=rosa]{--ac:light-dark(#b8256e,#ff85b8)}[data-cor=vermelho]{--ac:light-dark(#c02626,#ff7d7d)}
+#tema{position:relative}#tema summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:7px 12px;display:flex;gap:8px;align-items:center}#tema summary::-webkit-details-marker{display:none}
+.amostra{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--ac)}
+#tema>div{position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:290px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 8px 24px #0004}
+#tema .op{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}#tema .op:last-child{margin-bottom:0}
+#tema button{display:flex;align-items:center;gap:6px;padding:7px 8px;font-size:13px}#tema [aria-pressed=true]{outline:2px solid var(--fg)}
+#pads{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}#pads:empty{display:none}#pads [aria-pressed=true],.tr button:active{background:var(--ac);color:var(--on);border-color:var(--ac)}
+[hidden]{display:none!important}
+.ds .lt,.ds.letters .face .sym{display:none}.ds.letters .lt{display:inline}
+main:not([data-k^=ps]) .ps,main[data-k=ps4] .p5,main[data-k=raw] :is(.trg,#ds),main:not([data-k=raw]) #gen{display:none}
+main:not([data-k^=ps]) .vb{grid-column:span 2}main[data-k=raw] .vb{grid-column:1/-1}
+@media(max-width:640px){main[data-k] .vb{grid-column:auto}#tema>div{right:auto;left:0}}
+#gen{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:12px}
+#gen span{border:1px solid var(--line);border-radius:6px;padding:10px 6px;text-align:center;font-variant-numeric:tabular-nums}#gen .seen{border-color:var(--ac)}#gen .on{background:var(--ac);color:var(--on)}
+.tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.tr button{padding:12px 8px}
 </style>
 </head>
-<body><main>
-<header><h1>Teste do DualSense</h1><span id="status" role="status">Procurando o controle.</span><button id="connect" class="main">Conectar</button></header>
+<body><main data-k="ps5">
+<header><h1>Teste de Controles</h1><span id="status" role="status">Procurando o controle.</span><details id="tema"><summary><span class="amostra"></span>Cor do site</summary><div>Cor<div class="op"><button data-cor-op=""><span class="amostra" style="background:light-dark(#0b5fc4,#5aa5ff)"></span>Padrão</button><button data-cor-op="roxo"><span class="amostra" data-cor="roxo"></span>Roxo</button><button data-cor-op="verde"><span class="amostra" data-cor="verde"></span>Verde</button><button data-cor-op="laranja"><span class="amostra" data-cor="laranja"></span>Laranja</button><button data-cor-op="rosa"><span class="amostra" data-cor="rosa"></span>Rosa</button><button data-cor-op="vermelho"><span class="amostra" data-cor="vermelho"></span>Vermelho</button></div>Fundo<div class="op"><button data-fundo="">Automático</button><button data-fundo="light">Claro</button><button data-fundo="dark">Escuro</button></div></div></details><button id="connect" class="main">Conectar</button></header>
+<div id="pads" role="group" aria-label="Controles ligados"></div>
 <div class="layout">
 <section class="two"><h2>Botões testados: <span id="count" class="num">0/19</span></h2>
-<svg id="ds" class="ds" viewBox="0 0 800 510" role="img" aria-label="Desenho do DualSense que mostra os botões apertados">
+<svg id="ds" class="ds" viewBox="0 0 800 510" role="img" aria-label="Desenho do controle que mostra os botões apertados">
 <defs><clipPath id="cl2"><path d="M118 82V48Q118 22 144 22H190Q216 22 216 48V82Z"/></clipPath><clipPath id="cr2"><path d="M584 82V48Q584 22 610 22H656Q682 22 682 48V82Z"/></clipPath></defs>
 <g data-i="10" class="an"><path class="k" d="M118 82V48Q118 22 144 22H190Q216 22 216 48V82Z"/><rect class="lvl" id="dl2" x="118" y="22" width="98" height="0" clip-path="url(#cl2)"/><text x="96" y="58">L2</text></g>
 <g data-i="11" class="an"><path class="k" d="M584 82V48Q584 22 610 22H656Q682 22 682 48V82Z"/><rect class="lvl" id="dr2" x="584" y="22" width="98" height="0" clip-path="url(#cr2)"/><text x="704" y="58">R2</text></g>
 <g data-i="8"><rect class="k" x="112" y="88" width="112" height="44" rx="12"/><text x="92" y="106">L1</text></g>
 <g data-i="9"><rect class="k" x="576" y="88" width="112" height="44" rx="12"/><text x="708" y="106">R1</text></g>
-<path class="shell" d="M400 110H560C600 100 640 105 668 125C705 150 735 260 752 350C766 430 745 490 700 492C655 494 640 440 612 392C600 370 585 362 560 362H240C215 362 200 370 188 392C160 440 145 494 100 492C55 490 34 430 48 350C65 260 95 150 132 125C160 105 200 100 240 110Z"/>
+<path class="shell" id="shell" d="M400 110H560C600 100 640 105 668 125C705 150 735 260 752 350C766 430 745 490 700 492C655 494 640 440 612 392C600 370 585 362 560 362H240C215 362 200 370 188 392C160 440 145 494 100 492C55 490 34 430 48 350C65 260 95 150 132 125C160 105 200 100 240 110Z"/>
 <path id="dbar" d="M262 122L270 222M538 122L530 222" fill="none" stroke="#0050ff" stroke-width="5" stroke-linecap="round"/>
 <g data-i="17"><path class="k" d="M274 112H526L518 218Q517 230 505 230H295Q283 230 282 218Z"/><text class="in" x="400" y="176">Touchpad</text></g>
 <circle class="dot" r="9" visibility="hidden"/><circle class="dot" r="9" visibility="hidden"/>
 <g data-i="12"><rect class="k" x="234" y="128" width="14" height="32" rx="7"/><text x="238" y="180" font-size="11">Create</text></g>
 <g data-i="13"><rect class="k" x="552" y="128" width="14" height="32" rx="7"/><text x="562" y="180" font-size="11">Options</text></g>
-<g data-i="0"><path class="k" d="M147 148H183V178L165 194L147 178Z"/><path class="sym" d="M158 168L165 159L172 168"/></g>
+<g id="gd"><g data-i="0"><path class="k" d="M147 148H183V178L165 194L147 178Z"/><path class="sym" d="M158 168L165 159L172 168"/></g>
 <g data-i="1"><path class="k" d="M223 182V218H193L177 200L193 182Z"/><path class="sym" d="M203 193L212 200L203 207"/></g>
 <g data-i="2"><path class="k" d="M147 252H183V222L165 206L147 222Z"/><path class="sym" d="M158 232L165 241L172 232"/></g>
-<g data-i="3"><path class="k" d="M107 182V218H137L153 200L137 182Z"/><path class="sym" d="M127 193L118 200L127 207"/></g>
-<g data-i="7"><circle class="k" cx="635" cy="158" r="21"/><path class="sym" d="M635 148L645 165H625Z"/></g>
-<g data-i="6"><circle class="k" cx="677" cy="200" r="21"/><circle class="sym" cx="677" cy="200" r="9"/></g>
-<g data-i="5"><circle class="k" cx="635" cy="242" r="21"/><path class="sym" d="M627 234L643 250M643 234L627 250"/></g>
-<g data-i="4"><circle class="k" cx="593" cy="200" r="21"/><path class="sym" d="M585 192H601V208H585Z"/></g>
-<circle class="well" cx="285" cy="296" r="50"/><g data-i="14" id="dls"><circle class="k" cx="285" cy="296" r="32"/><text class="in" x="285" y="301">L3</text></g>
+<g data-i="3"><path class="k" d="M107 182V218H137L153 200L137 182Z"/><path class="sym" d="M127 193L118 200L127 207"/></g></g>
+<g class="face" data-i="7"><circle class="k" cx="635" cy="158" r="21"/><path class="sym" d="M635 148L645 165H625Z"/><text class="in lt" x="635" y="164" font-size="17"></text></g>
+<g class="face" data-i="6"><circle class="k" cx="677" cy="200" r="21"/><circle class="sym" cx="677" cy="200" r="9"/><text class="in lt" x="677" y="206" font-size="17"></text></g>
+<g class="face" data-i="5"><circle class="k" cx="635" cy="242" r="21"/><path class="sym" d="M627 234L643 250M643 234L627 250"/><text class="in lt" x="635" y="248" font-size="17"></text></g>
+<g class="face" data-i="4"><circle class="k" cx="593" cy="200" r="21"/><path class="sym" d="M585 192H601V208H585Z"/><text class="in lt" x="593" y="206" font-size="17"></text></g>
+<g id="gl"><circle class="well" cx="285" cy="296" r="50"/><g data-i="14" id="dls"><circle class="k" cx="285" cy="296" r="32"/><text class="in" x="285" y="301">L3</text></g></g>
 <circle class="well" cx="515" cy="296" r="50"/><g data-i="15" id="drs"><circle class="k" cx="515" cy="296" r="32"/><text class="in" x="515" y="301">R3</text></g>
 <g data-i="16"><circle class="k" cx="400" cy="272" r="19"/><text class="in" x="400" y="277">PS</text></g>
 <g data-i="18"><rect class="k" x="376" y="304" width="48" height="16" rx="8"/><text x="400" y="340" font-size="12">Mudo</text></g>
 </svg>
-<p class="mut" id="left">Aperte todos os botões. O contorno azul marca os que já funcionaram.</p></section>
+<div id="gen"></div>
+<p class="mut" id="left">Aperte todos os botões. O contorno colorido marca os que já funcionaram.</p></section>
 <section class="o1"><h2>Analógicos</h2><div class="sticks"><div><canvas id="ls" width="260" height="260"></canvas><div class="xy"><b>Esquerdo</b>X<span id="ltx">0.000</span>Y<span id="lty">0.000</span></div></div><div><canvas id="rs" width="260" height="260"></canvas><div class="xy"><b>Direito</b>X<span id="rtx">0.000</span>Y<span id="rty">0.000</span></div></div></div>
 <button id="drift" class="need">Medir drift (3 s)</button><p class="mut" id="driftOut">Solte os analógicos antes de medir.</p></section>
-<section class="two"><h2>Movimento</h2><div class="move">
+<section class="two ps"><h2>Movimento</h2><div class="move">
 <div><div class="scene" role="img" aria-label="Controle em 3D que gira junto com o seu"><div class="world"><div class="floor"></div><div id="c3"></div></div></div>
 <div class="row"><button id="center" class="need">Recentralizar</button><span id="tilt" class="num">Mexa o controle para ver ele girar aqui.</span></div></div>
 <div id="strips"></div></div>
 <p class="mut">Os gráficos mostram os últimos 5 segundos. Se o desenho ficar virado para o lado, aponte o controle para a tela e clique em Recentralizar.</p></section>
-<section class="o1 trg"><h2>Gatilhos</h2><label>L2: <span id="l2v" class="num">0</span><progress id="l2" max="255" value="0"></progress></label><label>R2: <span id="r2v" class="num">0</span><progress id="r2" max="255" value="0"></progress></label>
-<div id="fxl">Efeito adaptável</div><div class="fx" role="group" aria-labelledby="fxl"><button class="need" data-fx="off" aria-pressed="true">Desligado</button><button class="need" data-fx="res" aria-pressed="false">Resistência</button><button class="need" data-fx="click" aria-pressed="false">Clique de arma</button><button class="need" data-fx="vib" aria-pressed="false">Vibração</button></div><p class="mut" id="fxT">Clique em Conectar, no topo, para usar os efeitos.</p></section>
-<section class="o2"><h2>Vibração</h2>
+<section class="o1 trg"><h2>Gatilhos</h2><label><span id="nl2">L2</span>: <span id="l2v" class="num">0</span><progress id="l2" max="255" value="0"></progress></label><label><span id="nr2">R2</span>: <span id="r2v" class="num">0</span><progress id="r2" max="255" value="0"></progress></label>
+<div class="ps p5"><div id="fxl">Efeito adaptável</div><div class="fx" role="group" aria-labelledby="fxl"><button class="need" data-fx="off" aria-pressed="true">Desligado</button><button class="need" data-fx="res" aria-pressed="false">Resistência</button><button class="need" data-fx="click" aria-pressed="false">Clique de arma</button><button class="need" data-fx="vib" aria-pressed="false">Vibração</button></div></div><div id="trg2" hidden>Vibração nos gatilhos<div class="tr"><button data-tr="l">Esquerdo</button><button data-tr="r">Direito</button></div></div><p class="mut" id="fxT">Clique em Conectar, no topo, para usar os efeitos.</p></section>
+<section class="o2 vb"><h2>Vibração</h2>
 <label>Motor esquerdo, forte: <span id="mlv" class="num">200</span><input type="range" id="ml" max="255" value="200"></label>
 <label>Motor direito, fraco: <span id="mrv" class="num">200</span><input type="range" id="mr" max="255" value="200"></label>
-<div class="row"><button class="need" data-v="l">Esquerdo</button><button class="need" data-v="r">Direito</button><button class="need" data-v="b">Os dois</button><button class="need" data-v="p">Pulsos</button><button class="need" data-v="s">Parar</button></div><p class="mut">Cada teste dura 1 segundo. Pulsos dura cerca de 2.</p></section>
-<section class="o2"><h2>Touchpad</h2><canvas id="pad" width="640" height="360"></canvas><p class="mut" id="padOut">Passe até dois dedos.</p></section>
-<section class="o3"><h2>Luzes e bateria</h2><div class="row"><label style="margin:0">Barra de luz <input type="color" id="color" value="#0050ff" class="need"></label><button class="need" id="leds">LEDs de jogador</button><button class="need" id="mic">LED do microfone</button></div>
+<div class="row"><button class="need" data-v="l">Esquerdo</button><button class="need" data-v="r">Direito</button><button class="need" data-v="b">Os dois</button><button class="need" data-v="p">Pulsos</button><button class="need" data-v="s">Parar</button></div><p class="mut" id="vT">Cada teste dura 1 segundo. Pulsos dura cerca de 2.</p></section>
+<section class="o2 ps"><h2>Touchpad</h2><canvas id="pad" width="640" height="360"></canvas><p class="mut" id="padOut">Passe até dois dedos.</p></section>
+<section class="o3 ps"><h2>Luzes e bateria</h2><div class="row"><label style="margin:0">Barra de luz <input type="color" id="color" value="#0050ff" class="need"></label><button class="need p5" id="leds">LEDs de jogador</button><button class="need p5" id="mic">LED do microfone</button></div>
 <div class="num" id="bat">Bateria: sem dados</div></section>
-<section class="all"><h2>Microfone e áudio</h2><div class="three">
+<section class="all ps p5"><h2>Microfone e áudio</h2><div class="three">
 <div><h3>Assoprar</h3><div class="row"><button id="blow">Testar sopro</button><span id="blowN" class="num"></span></div><progress id="blowL" max="100" value="0" aria-label="Volume do sopro"></progress><div id="blowT" role="status">Clique e assopre no microfone, embaixo do botão Mudo.</div></div>
 <div><h3>Gravar e ouvir</h3><div class="row"><button id="rec">Gravar 3 segundos</button><button id="play" disabled>Ouvir de novo</button></div><progress id="recL" max="100" value="0" aria-label="Volume da gravação"></progress><div id="recT" role="status">Fale perto do controle. A gravação toca no som do PC.</div></div>
 <div><h3>Som do controle</h3><div class="row"><button class="spk" data-s="spk">Alto-falante</button><button class="spk" data-s="l">Fone esquerdo</button><button class="spk" data-s="r">Fone direito</button></div><div id="spkT" role="status">Toca três notas no controle. Para os fones, ligue um fone no controle.</div></div>
@@ -114,16 +132,48 @@ label{display:block;margin-bottom:10px}input[type=range],progress{width:100%;acc
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const names=['↑','→','↓','←','Quadrado','X','Círculo','Triângulo','L1','R1','L2','R2','Create','Options','L3','R3','PS','Touchpad','Mudo'];
+// Tipos de controle. Ordem: direcional, esquerda/baixo/direita/cima, ombros, gatilhos, centro, analogicos, central, touchpad, mudo.
+const DP=['↑','→','↓','←'];
+const KIND={
+  ps5:{t:'PS5',n:[...DP,'Quadrado','X','Círculo','Triângulo','L1','R1','L2','R2','Create','Options','L3','R3','PS','Touchpad','Mudo']},
+  ps4:{t:'PS4',n:[...DP,'Quadrado','X','Círculo','Triângulo','L1','R1','L2','R2','Share','Options','L3','R3','PS','Touchpad',null]},
+  xbox:{t:'Xbox',n:[...DP,'X','A','B','Y','LB','RB','LT','RT','View','Menu','LS','RS','Xbox',null,null]},
+  switch:{t:'Switch',n:[...DP,'Y','B','A','X','L','R','ZL','ZR','−','+','LS','RS','Home',null,null]},
+  other:{t:'Controle compatível',n:[...DP,'X','A','B','Y','LB','RB','LT','RT','Select','Start','LS','RS','Home',null,null]},
+  raw:{t:'Controle genérico',n:[]}
+};
+let kind='ps5',names=KIND.ps5.n;
 const els=names.map((n,i)=>document.querySelector(`#ds [data-i="${i}"]`)),dots=document.querySelectorAll('#ds .dot');
 let dev=null,last=null,dirty=false,drift=null,run=0,leds=0,mic=0;
-const seen=new Set();
+const seenBy={};let seen=new Set();
+const SHELL=$('shell').getAttribute('d'),SHELL2='M400 92C460 92 500 96 540 100C600 96 650 112 676 150C715 215 748 320 752 400C754 455 728 486 694 482C650 476 625 420 590 385C575 371 560 366 540 366H260C240 366 225 371 210 385C175 420 150 476 106 482C72 486 46 455 48 400C52 320 85 215 124 150C150 112 200 96 260 100C300 96 340 92 400 92Z';
+function setKind(k){
+  kind=k;names=KIND[k].n;document.querySelector('main').dataset.k=k;const ps=k.startsWith('ps'),move=(id,t)=>$(id).setAttribute('transform',ps?'':`translate(${t})`);
+  $('ds').classList.toggle('letters',!ps);$('shell').setAttribute('d',ps?SHELL:SHELL2);
+  move('gl','-120 -96');move('gd','120 96'); // fora do PlayStation, analogico esquerdo e direcional trocam de lugar
+  els.forEach((e,i)=>{
+    e.style.display=names[i]?'':'none';e.classList.remove('on','seen');
+    const t=e.querySelector(i>3&&i<8?'.lt':'text');if(t&&names[i])t.textContent=names[i];
+  });
+  els[12].setAttribute('transform',ps?'':'translate(99 71)');els[13].setAttribute('transform',ps?'':'translate(-99 71)');els[16].setAttribute('transform',ps?'':'translate(0 -122)');
+  els[16].querySelector('text').setAttribute('font-size',ps?14:11);
+  $('dbar').style.display=k==='ps5'?'':'none';dots.forEach(d=>d.setAttribute('visibility','hidden'));
+  $('nl2').textContent=names[10]||'L2';$('nr2').textContent=names[11]||'R2';$('gen').textContent='';
+}
 function parse(d){
   const u=i=>d.getUint8(i),s=i=>d.getInt16(i,true),h=u(7)&15,a=u(7),b=u(8),c=u(9);
   const touch=o=>u(o)&128?null:{x:u(o+1)|(u(o+2)&15)<<8,y:u(o+2)>>4|u(o+3)<<4};
   return{lx:u(0),ly:u(1),rx:u(2),ry:u(3),l2:u(4),r2:u(5),
     btn:[[7,0,1].includes(h),[1,2,3].includes(h),[3,4,5].includes(h),[5,6,7].includes(h),a&16,a&32,a&64,a&128,b&1,b&2,b&4,b&8,b&16,b&32,b&64,b&128,c&1,c&2,c&4].map(Boolean),
-    gyro:[s(15),s(17),s(19)],acc:[s(21),s(23),s(25)],ts:d.getUint32(27,true),touch:[touch(32),touch(36)],bat:Math.min((u(52)&15)*10+5,100),chg:u(52)>>4};
+    gyro:[s(15),s(17),s(19)],acc:[s(21),s(23),s(25)],ts:d.getUint32(27,true),tw:2**32,tu:1/3e6,th:1080,touch:[touch(32),touch(36)],bat:Math.min((u(52)&15)*10+5,100),chg:u(52)>>4};
+}
+// DualShock 4 pelo cabo: mesmos dados, em outras posicoes.
+function parse4(d){
+  const u=i=>d.getUint8(i),s=i=>d.getInt16(i,true),h=u(4)&15,a=u(4),b=u(5),c=u(6),lv=u(29)&15,cabo=u(29)&16;
+  const touch=o=>u(o)&128?null:{x:u(o+1)|(u(o+2)&15)<<8,y:u(o+2)>>4|u(o+3)<<4};
+  return{lx:u(0),ly:u(1),rx:u(2),ry:u(3),l2:u(7),r2:u(8),
+    btn:[[7,0,1].includes(h),[1,2,3].includes(h),[3,4,5].includes(h),[5,6,7].includes(h),a&16,a&32,a&64,a&128,b&1,b&2,b&4,b&8,b&16,b&32,b&64,b&128,c&1,c&2,0].map(Boolean),
+    gyro:[s(12),s(14),s(16)],acc:[s(18),s(20),s(22)],ts:d.getUint16(9,true),tw:65536,tu:16/3e6,th:942,touch:[touch(34),touch(38)],bat:Math.min(lv*10+5,100),chg:cabo?lv<10?1:2:0};
 }
 // Movimento. Eixos do controle: x = direita, y = cima, z = na direcao do jogador.
 const DPS=2000/32768,G=1/8192,N=300;
@@ -137,7 +187,7 @@ const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};
 const mat=([w,x,y,z])=>[[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y)],[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],[2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]];
 const app=(m,v)=>m.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
 function motion(p){
-  const a=p.acc.map(v=>v*G),raw=p.gyro.map(v=>v*DPS),len=Math.hypot(...a),dt=((p.ts-prevTs)>>>0)/3e6;prevTs=p.ts;
+  const a=p.acc.map(v=>v*G),raw=p.gyro.map(v=>v*DPS),len=Math.hypot(...a),dt=(p.ts-prevTs+p.tw)%p.tw*p.tu;prevTs=p.ts;
   if(!len)return;
   if(!q||dt>.25){const u=norm(a);q=u[1]<-.999?[0,1,0,0]:norm([1+u[1],-u[2],0,u[0]]);return}
   // Com o controle parado, aprende o desvio do giroscopio para o desenho nao girar sozinho.
@@ -177,7 +227,8 @@ function drawMotion(){
   const top=$('ds').cloneNode(true);top.querySelector('defs').remove();top.querySelectorAll('.lvl,.dot').forEach(e=>e.remove());
   [top,...top.querySelectorAll('[id],[data-i]')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-i');e.removeAttribute('role');e.removeAttribute('aria-label')});z(top,18);
 }
-$('center').onclick=()=>{q=null;strips.forEach(s=>{s.max=0;s.h.fill(0)})};
+const resetMotion=()=>{q=null;strips.forEach(s=>{s.max=0;s.h.fill(0)})};
+$('center').onclick=resetMotion;
 // Eixo de -1 a 1. O controle manda 0 a 255, sem meio exato: 127 e 128 sao o centro.
 const axis=v=>(v<128?v-127:v-128)/127;
 function stick(id,x,y){
@@ -188,33 +239,43 @@ function stick(id,x,y){
 function draw(){
   dirty=false;const p=last;if(!p)return;
   p.btn.forEach((v,i)=>{els[i].classList.toggle('seen',seen.has(i));els[i].classList.toggle('on',v)});
-  $('count').textContent=seen.size+'/'+names.length;
-  $('left').textContent=seen.size===names.length?'Todos os botões funcionaram.':'Faltam: '+names.filter((n,i)=>!seen.has(i)).join(', ');
+  const all=p.raw?p.raw.map((_,i)=>String(i+1)):names,miss=all.filter((n,i)=>n&&!seen.has(i)),total=all.filter(Boolean).length;
+  $('count').textContent=total-miss.length+'/'+total;
+  $('left').textContent=miss.length?'Faltam: '+miss.join(', '):'Todos os botões funcionaram.';
+  if(p.raw){
+    const e=$('gen'),n=p.raw.length+p.axes.length;while(e.children.length<n)e.append(document.createElement('span'));
+    [...e.children].forEach((c,i)=>{const j=i-p.raw.length;c.textContent=j<0?'Botão '+(i+1):`Eixo ${j+1}: ${p.axes[j].toFixed(2)}`;c.classList.toggle('on',j<0&&p.raw[i]);c.classList.toggle('seen',j<0&&seen.has(i))});
+  }
   const mv=(id,x,y)=>$(id).setAttribute('transform',`translate(${(x-127.5)/127.5*18} ${(y-127.5)/127.5*18})`);
   mv('dls',p.lx,p.ly);mv('drs',p.rx,p.ry);
   for(const k of['l2','r2']){const h=p[k]/255*60;$('d'+k).setAttribute('height',h);$('d'+k).setAttribute('y',82-h)}
-  p.touch.forEach((t,i)=>{dots[i].setAttribute('visibility',t?'visible':'hidden');if(t){dots[i].setAttribute('cx',295+t.x/1920*210);dots[i].setAttribute('cy',122+t.y/1080*98)}});
+  p.touch.forEach((t,i)=>{dots[i].setAttribute('visibility',t?'visible':'hidden');if(t){dots[i].setAttribute('cx',295+t.x/1920*210);dots[i].setAttribute('cy',122+t.y/p.th*98)}});
   stick('ls',p.lx,p.ly);stick('rs',p.rx,p.ry);
   const ax=v=>axis(v).toFixed(3);
   $('ltx').textContent=ax(p.lx);$('lty').textContent=ax(p.ly);$('rtx').textContent=ax(p.rx);$('rty').textContent=ax(p.ry);
   for(const k of['l2','r2']){$(k).value=p[k];$(k+'v').textContent=p[k]}
   const g=$('pad').getContext('2d');g.clearRect(0,0,640,360);g.fillStyle=getComputedStyle(document.body).color;
-  p.touch.forEach(t=>{if(t){g.beginPath();g.arc(t.x/1920*640,t.y/1080*360,16,0,7);g.fill()}});
+  p.touch.forEach(t=>{if(t){g.beginPath();g.arc(t.x/1920*640,t.y/p.th*360,16,0,7);g.fill()}});
   $('padOut').textContent=p.touch.some(Boolean)?p.touch.filter(Boolean).map(t=>`${t.x}, ${t.y}`).join(' | '):'Passe até dois dedos.';
   drawMotion();
   $('bat').textContent=p.bat==null?'Bateria: clique em Conectar para ver':`Bateria: cerca de ${p.chg===2?100:p.bat}%`+(p.chg===1?', carregando':p.chg===2?', carga completa':'');
 }
+let act=null,pad=null,devK='ps5',hidOn=false; // act: 'hid', 'gp0', 'gp1'...
 function input(d){
-  last=parse(d);last.btn.forEach((v,i)=>v&&seen.add(i));
+  const p=(devK==='ps4'?parse4:parse)(d),on=p.btn.some(Boolean),edge=on&&!hidOn;hidOn=on;
+  if(act!=='hid'){if(!edge)return;activate('hid')}
+  last=p;p.btn.forEach((v,i)=>v&&seen.add(i));
   motion(last);
   if(drift)drift.push([last.lx,last.ly,last.rx,last.ry]);
   if(!dirty){dirty=true;requestAnimationFrame(draw)}
 }
-async function out(fn){
-  if(!dev)return;const b=new Uint8Array(47);fn(b);
-  try{await dev.sendReport(2,b)}catch(e){$('status').textContent='O controle recusou o comando: '+e.message}
-}
-const rumble=(l,r)=>!dev&&pad?pad.vibrationActuator?.playEffect('dual-rumble',{duration:l||r?1500:1,strongMagnitude:l/255,weakMagnitude:r/255}).catch(()=>{}):out(b=>{b[0]=3;b[2]=r;b[3]=l});
+const send=async(id,b)=>{try{await dev.sendReport(id,b)}catch(e){$('status').textContent='O controle recusou o comando: '+e.message}};
+async function out(fn){if(!dev||devK!=='ps5')return;const b=new Uint8Array(47);fn(b);await send(2,b)}
+// O PS4 recebe motores e luz no mesmo comando.
+let m4=[0,0];
+async function out4(){if(!dev)return;const b=new Uint8Array(31),n=parseInt($('color').value.slice(1),16);b.set([3,0,0,m4[1],m4[0],n>>16,n>>8&255,n&255]);await send(5,b)}
+const effect=(t,o)=>pad?.vibrationActuator?.playEffect?.(t,o)?.catch(()=>{});
+const rumble=(l,r)=>act!=='hid'?effect('dual-rumble',{duration:l||r?1500:1,strongMagnitude:l/255,weakMagnitude:r/255}):devK==='ps4'?(m4=[l,r],out4()):out(b=>{b[0]=3;b[2]=r;b[3]=l});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function vib(k){
   const id=++run,l=+$('ml').value,r=+$('mr').value;
@@ -226,53 +287,31 @@ async function vib(k){
 }
 const fx={off:[5],res:[1,40,200],click:[2,60,110,255],vib:[6,25,200,20]};
 // basic: so o que funciona sem autorizacao (vibracao e drift)
-function enable(v,basic=v){$('fxT').textContent=v?'Escolha um efeito e aperte L2 e R2.':'Clique em Conectar, no topo, para usar os efeitos.';document.querySelectorAll('.need').forEach(e=>e.disabled=!(e.matches('[data-v],#drift')?basic:v))}
+function enable(v,basic=v,vibra=basic){document.querySelectorAll('.need').forEach(e=>e.disabled=!(e.matches('#drift')?basic:e.matches('[data-v]')?vibra:v))}
+const HID=[[0x054c,0x0ce6,'ps5'],[0x054c,0x0df2,'ps5'],[0x054c,0x05c4,'ps4'],[0x054c,0x09cc,'ps4'],[0x054c,0x0ba0,'ps4']],hidKind=(v,p)=>HID.find(h=>h[0]===v&&h[1]===p)?.[2];
+const mine=d=>!!hidKind(d.vendorId,d.productId);
 async function open(d){
-  if(dev)return;
+  if(dev)return;const k=hidKind(d.vendorId,d.productId);
   try{
     if(!d.opened)await d.open();
-    if(!d.collections.some(c=>c.outputReports.some(r=>r.reportId===2))){await d.close();$('status').textContent='Este teste funciona só com o cabo USB.';return}
-    q=null;pad=null;dev=d;d.oninputreport=e=>{if(e.reportId===1&&e.data.byteLength>=53)input(e.data)};
-    $('status').textContent='Conectado: '+(d.productName||'DualSense');$('connect').disabled=true;enable(true);
+    if(!d.collections.some(c=>c.outputReports.some(r=>r.reportId===(k==='ps4'?5:2)))){await d.close();$('status').textContent='Pelo Bluetooth, este controle funciona só no modo básico. Para o teste completo, use o cabo USB.';return}
+    dev=d;devK=k;hidOn=false;d.oninputreport=e=>{if(e.reportId===1&&e.data.byteLength>=(k==='ps4'?42:53))input(e.data)};
+    $('connect').disabled=true;activate('hid');
   }catch(e){$('status').textContent='Não consegui abrir o controle: '+e.message}
 }
+// Identifica o controle pelo texto do navegador. Chrome: "Nome (Vendor: 054c Product: 0ce6)". Firefox: "054c-0ce6-Nome".
+function info(g){
+  const m=g.id.match(/Vendor: (\w{4}) Product: (\w{4})/i)||g.id.match(/^(\w{1,4})-(\w{1,4})-/),v=m?parseInt(m[1],16):0,p=m?parseInt(m[2],16):0;
+  const name=g.id.replace(/\s*\((STANDARD|Vendor|XInput).*$/i,'').replace(/^\w{1,4}-\w{1,4}-/,'').trim();
+  const k=g.mapping!=='standard'?'raw':hidKind(v,p)||(v===0x045e||/xbox|xinput/i.test(g.id)?'xbox':v===0x057e?'switch':'other');
+  return{key:'gp'+g.index,v,p,k,name:name||KIND[k].t};
+}
 enable(false);stick('ls',127.5,127.5);stick('rs',127.5,127.5);
-const F=[{vendorId:0x054c,productId:0x0ce6},{vendorId:0x054c,productId:0x0df2}];
-const mine=d=>F.some(f=>f.vendorId===d.vendorId&&f.productId===d.productId);
-const idle=()=>$('status').textContent=navigator.hid?'Aperte um botão do controle para começar, ou clique em Conectar para liberar tudo.':'Aperte um botão do controle para começar. Para o teste completo, use o Chrome ou o Edge.';
-function lost(){fxMark('off');run++;enable(false);els.forEach(e=>e.classList.remove('on'));idle()}
-// Conecta sozinho aos controles ja autorizados. Logo apos ligar o cabo, abrir pode falhar: tenta de novo.
-async function auto(){
-  for(let i=0;i<5&&!dev;i++){
-    const d=(await navigator.hid.getDevices()).find(mine);if(!d)return;
-    await open(d);if(!dev)await wait(500);
-  }
-}
-// Modo basico: a API de gamepad nao pede autorizacao, mas so tem botoes, analogicos, gatilhos e vibracao.
-let pad=null;
-function poll(){
-  requestAnimationFrame(poll);if(dev)return;
-  const g=[...navigator.getGamepads()].find(g=>g&&g.connected&&g.mapping==='standard'&&/054c|dualsense/i.test(g.id));
-  if(!g){if(pad){pad=null;lost()}return}
-  if(!pad){enable(false,true);$('status').textContent='Conectado no modo básico. '+(navigator.hid?'Clique em Conectar para liberar movimento, touchpad, luzes e gatilhos adaptáveis.':'Para o teste completo, use o Chrome ou o Edge.')}
-  pad=g;const B=i=>!!g.buttons[i]?.pressed,A=i=>Math.round(g.axes[i]*127.5+127.5),T=i=>Math.round(g.buttons[i].value*255);
-  last={lx:A(0),ly:A(1),rx:A(2),ry:A(3),l2:T(6),r2:T(7),btn:[12,15,13,14,2,0,1,3,4,5,6,7,8,9,10,11,16,17,99].map(B),touch:[null,null],bat:null};
-  last.btn.forEach((v,i)=>v&&seen.add(i));if(drift)drift.push([last.lx,last.ly,last.rx,last.ry]);draw();
-}
-if(location.protocol==='file:')$('audioTip').textContent='Para o navegador guardar as permissões, feche esta aba e abra a página pelo arquivo "Abrir teste.cmd".';
-idle();poll();
-if(!navigator.hid)$('connect').disabled=true;
-else{
-  $('connect').onclick=async()=>{try{const [d]=await navigator.hid.requestDevice({filters:F});if(d)await open(d)}catch(e){$('status').textContent='Erro: '+e.message}};
-  navigator.hid.addEventListener('connect',e=>{if(mine(e.device))auto()});
-  navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){dev=null;$('connect').disabled=false;lost()}});
-  auto();
-}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>vib(b.dataset.v));
 for(const k of['ml','mr'])$(k).oninput=()=>$(k+'v').textContent=$(k).value;
 const fxBtns=document.querySelectorAll('[data-fx]'),fxMark=k=>fxBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===k));
 fxBtns.forEach(b=>b.onclick=()=>{const k=b.dataset.fx;fxMark(k);out(o=>{o[0]=12;o.set(fx[k],10);o.set(fx[k],21)})});
-$('color').oninput=()=>{$('dbar').setAttribute('stroke',$('color').value);out(b=>{const n=parseInt($('color').value.slice(1),16);b[1]=4;b[44]=n>>16;b[45]=n>>8&255;b[46]=n&255})};
+$('color').oninput=()=>{$('dbar').setAttribute('stroke',$('color').value);if(devK==='ps4')return out4();out(b=>{const n=parseInt($('color').value.slice(1),16);b[1]=4;b[44]=n>>16;b[45]=n>>8&255;b[46]=n&255})};
 $('leds').onclick=()=>{leds=(leds+1)%6;out(b=>{b[1]=16;b[43]=[0,4,10,21,27,31][leds]})};
 $('mic').onclick=()=>{mic^=1;out(b=>{b[1]=1;b[8]=mic})};
 // Som: acha o microfone e o alto-falante do controle pelo nome, que so aparece depois da permissao.
@@ -350,12 +389,84 @@ document.querySelectorAll('.spk').forEach(b=>b.onclick=async()=>{
   }catch(e){say(audioErr(e))}finally{ctx?.close();stopSt(st);all.forEach(x=>x.disabled=false)}
 });
 $('drift').onclick=async()=>{
-  $('drift').disabled=true;$('driftOut').textContent='Medindo, não toque nos analógicos.';drift=[];await wait(3000);const s=drift;drift=null;$('drift').disabled=!dev&&!pad;
+  $('drift').disabled=true;$('driftOut').textContent='Medindo, não toque nos analógicos.';drift=[];await wait(3000);const s=drift;drift=null;$('drift').disabled=!act;
   if(!s.length){$('driftOut').textContent='Não recebi dados do controle.';return}
   const off=i=>Math.max(...s.map(v=>Math.hypot(axis(v[i]),axis(v[i+1]))))*100;
   const t=v=>v.toFixed(1)+'% ('+(v<8?'normal':v<15?'atenção':'provável drift')+')';
   $('driftOut').textContent=`Desvio máximo do centro: esquerdo ${t(off(0))}, direito ${t(off(2))}.`;
 };
-addEventListener('pagehide',()=>{if(dev){rumble(0,0);out(b=>{b[0]=12;b[10]=b[21]=5})}});
+// ---- Conexao e troca de controle ----
+const semHid=!navigator.hid,seenOf=k=>seenBy[k]??=new Set();
+function activate(key,g){
+  if(act)rumble(0,0);
+  act=key;pad=g||null;run++;seen=seenOf(key);if(drift)drift=[];resetMotion();bias=[0,0,0];fxMark('off');
+  const hid=key==='hid',i=hid?{k:devK,name:dev.productName||KIND[devK].t}:info(g);setKind(i.k);last=null;
+  $('count').textContent=seen.size+'/'+(g&&i.k==='raw'?g.buttons.length:names.filter(Boolean).length);$('left').textContent='Aperte todos os botões. O contorno colorido marca os que já funcionaram.';
+  const ps=i.k.startsWith('ps'),vibra=hid||!!g.vibrationActuator?.playEffect,trg=!hid&&!!g.vibrationActuator?.effects?.includes?.('trigger-rumble');
+  enable(hid,true,vibra);$('trg2').hidden=!trg;$('connect').hidden=!ps;
+  $('vT').textContent=vibra?'Cada teste dura 1 segundo. Pulsos dura cerca de 2.':'O navegador não oferece vibração para este controle.';
+  $('fxT').textContent=i.k==='ps5'?(hid?'Escolha um efeito e aperte L2 e R2.':'Clique em Conectar, no topo, para usar os efeitos.'):trg?'Cada gatilho vibra por 1 segundo.':`Aperte ${names[10]||'L2'} e ${names[11]||'R2'} até o fim.`;
+  $('status').textContent=i.k==='raw'?`Conectado: ${i.name}. O navegador não conhece este modelo, então os botões aparecem numerados.`
+    :!ps||hid?`Conectado: ${i.name}`:`${i.name} no modo básico. ${semHid?'Para o teste completo, use o Chrome ou o Edge.':'Ligue pelo cabo USB e clique em Conectar para liberar tudo.'}`;
+}
+function lost(){
+  fxMark('off');run++;pad=null;enable(false);els.forEach(e=>e.classList.remove('on'));$('trg2').hidden=true;$('connect').hidden=false;
+  $('status').textContent='Ligue o controle e aperte um botão.'+(semHid?' Para o teste completo do PS4 e PS5, use o Chrome ou o Edge.':' PS4 ou PS5: clique em Conectar para o teste completo.');
+}
+// Conecta sozinho aos controles ja autorizados. Logo apos ligar o cabo, abrir pode falhar: tenta de novo.
+async function auto(){
+  for(let i=0;i<5&&!dev;i++){
+    const d=(await navigator.hid.getDevices()).find(mine);if(!d)return;
+    await open(d);if(!dev)await wait(500);
+  }
+}
+// A API de gamepad nao pede autorizacao e aceita quase qualquer controle, mas so tem botoes, eixos e vibracao.
+const held={};let chips='';
+function poll(){
+  requestAnimationFrame(poll);
+  // O controle aberto pelo modo completo tambem aparece aqui: mostra so uma vez.
+  const list=[...navigator.getGamepads()].filter(g=>g?.connected).map(g=>({g,...info(g)})).filter(i=>!dev||i.v!==dev.vendorId||i.p!==dev.productId);
+  for(const k in held)if(!list.some(i=>i.key===k)){delete held[k];delete seenBy[k]}
+  if(act&&act!=='hid'&&!list.some(i=>i.key===act)){act=null;lost()}
+  for(const i of list){ // apertar um botao em outro controle passa o teste para ele
+    const on=i.g.buttons.some(b=>b.pressed);if(on&&held[i.key]===false&&act!==i.key)activate(i.key,i.g);held[i.key]=on;
+  }
+  if(!act){if(dev)activate('hid');else if(list[0])activate(list[0].key,list[0].g)}
+  const all=[...(dev?[{key:'hid',name:dev.productName||KIND[devK].t}]:[]),...list],sig=act+all.map(i=>i.key+i.name).join('|');
+  if(sig!==chips){
+    chips=sig;$('pads').textContent='';
+    if(all.length>1)all.forEach(i=>{const b=document.createElement('button');b.textContent=i.name;b.setAttribute('aria-pressed',i.key===act);b.onclick=()=>{if(i.key!==act)activate(i.key,i.g)};$('pads').append(b)});
+  }
+  const cur=list.find(i=>i.key===act);if(!cur)return;
+  const g=pad=cur.g,raw=cur.k==='raw',B=i=>!!g.buttons[i]?.pressed,A=i=>Math.round(Math.max(-1,Math.min(1,g.axes[i]??0))*127.5+127.5),T=i=>Math.round((g.buttons[i]?.value||0)*255);
+  last={lx:A(0),ly:A(1),rx:A(2),ry:A(3),l2:raw?0:T(6),r2:raw?0:T(7),btn:raw?[]:[12,15,13,14,2,0,1,3,4,5,6,7,8,9,10,11,16,17,99].map(B),touch:[null,null],bat:null,
+    raw:raw&&g.buttons.map(b=>b.pressed),axes:g.axes};
+  (last.raw||last.btn).forEach((v,i)=>v&&seen.add(i));if(drift)drift.push([last.lx,last.ly,last.rx,last.ry]);draw();
+}
+document.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>effect('trigger-rumble',{duration:1000,strongMagnitude:0,weakMagnitude:0,leftTrigger:+(b.dataset.tr==='l'),rightTrigger:+(b.dataset.tr==='r')}));
+if(location.protocol==='file:')$('audioTip').textContent='Para o navegador guardar as permissões, feche esta aba e abra a página pelo arquivo "Abrir teste.cmd".';
+lost();
+if(semHid)$('connect').disabled=true;
+else{
+  $('connect').onclick=async()=>{try{const [d]=await navigator.hid.requestDevice({filters:HID.map(([vendorId,productId])=>({vendorId,productId}))});if(d)await open(d)}catch(e){$('status').textContent='Erro: '+e.message}};
+  navigator.hid.addEventListener('connect',e=>{if(mine(e.device))auto()});
+  navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){dev=null;delete seenBy.hid;$('connect').disabled=false;if(act==='hid'){act=null;lost()}}});
+  auto();
+}
+poll();
+// ---- Cor do site: fica guardada neste navegador ----
+const root=document.documentElement,mem=(k,v)=>{try{return v===undefined?localStorage.getItem(k)||'':localStorage.setItem(k,v)}catch{return ''}};
+function tema(cor,fundo){
+  cor?root.dataset.cor=cor:delete root.dataset.cor;root.style.colorScheme=fundo||'';
+  document.querySelectorAll('[data-cor-op]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.corOp===cor));
+  document.querySelectorAll('[data-fundo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fundo===fundo));
+  mem('cor',cor);mem('fundo',fundo);if(!last){stick('ls',127.5,127.5);stick('rs',127.5,127.5)}
+}
+document.querySelectorAll('[data-cor-op]').forEach(b=>b.onclick=()=>tema(b.dataset.corOp,root.style.colorScheme));
+document.querySelectorAll('[data-fundo]').forEach(b=>b.onclick=()=>tema(root.dataset.cor||'',b.dataset.fundo));
+tema(mem('cor'),mem('fundo'));
+addEventListener('click',e=>{if(!$('tema').contains(e.target))$('tema').open=false});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('tema').open=false});
+addEventListener('pagehide',()=>{if(act){rumble(0,0);out(b=>{b[0]=12;b[10]=b[21]=5})}});
 </script>
 </body></html>

@@ -1,3 +1,3 @@
 @echo off
-title Teste do DualSense
+title Teste de Controles
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0servidor.ps1"

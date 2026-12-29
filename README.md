@@ -1,16 +1,21 @@
-# Teste do DualSense
+# Teste de Controles
 
-Página para testar o controle do PS5 no navegador: https://wisleyhq.github.io/teste-dualsense/
+Página para testar controles de videogame no navegador: https://wisleyhq.github.io/teste-dualsense/
 
-Testa botões, analógicos (com medição de drift), vibração, gatilhos adaptáveis, movimento, touchpad, luzes, bateria, microfone e som.
+| Controle | O que dá para testar |
+|---|---|
+| PS5 (DualSense e Edge) | Tudo: botões, analógicos, drift, vibração, gatilhos adaptáveis, movimento, touchpad, luzes, bateria, microfone e som |
+| PS4 (DualShock 4) | Botões, analógicos, drift, vibração, gatilhos, movimento, touchpad, barra de luz e bateria |
+| Xbox, Switch Pro e compatíveis | Botões, analógicos, drift, gatilhos e vibração |
+| Outros | Botões e eixos numerados |
 
 ## Como usar
 
-1. Ligue o controle no PC pelo cabo USB.
-2. Abra o site no Chrome ou no Edge.
-3. Clique em **Conectar** e escolha o controle.
+1. Ligue o controle no PC e abra o site no Chrome ou no Edge.
+2. Aperte um botão do controle.
+3. No PS4 e no PS5, use o cabo USB e clique em **Conectar** para o teste completo.
 
-Sem clicar em Conectar, a página funciona no modo básico: botões, analógicos, gatilhos e vibração.
+Com mais de um controle ligado, aperte um botão no que você quer testar.
 
 Tudo roda no seu navegador. Nada do controle ou do microfone é enviado para a internet.
 

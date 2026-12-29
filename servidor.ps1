@@ -16,11 +16,11 @@ $srv = New-Object Net.HttpListener
 $srv.Prefixes.Add($url)
 try { $srv.Start() } catch {
   # Se a pagina ja estiver sendo servida por outra janela, so abre o navegador.
-  try { $ja = (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 3).Content -match 'Teste do DualSense' } catch { $ja = $false }
+  try { $ja = (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 3).Content -match 'Teste de Controles' } catch { $ja = $false }
   if ($ja) { Open-Pagina; exit }
   Write-Host "Nao consegui usar a porta 8765: $_"; Read-Host 'Enter para sair'; exit 1
 }
-Write-Host "Teste do DualSense em $url"
+Write-Host "Teste de Controles em $url"
 Write-Host 'Deixe esta janela aberta durante o teste. Feche para encerrar.'
 Open-Pagina
 while ($srv.IsListening) {
